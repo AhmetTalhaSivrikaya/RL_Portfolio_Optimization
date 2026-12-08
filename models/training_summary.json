@@ -1,5 +1,5 @@
 {
-  "best_seed": 44,
+  "best_seed": 43,
   "buy_and_hold_val_reference": {
     "final_value": 156335.39008441885,
     "total_return_pct": 56.335390084418854,
@@ -11,32 +11,32 @@
   "seeds": [
     {
       "seed": 42,
-      "best_step": 130000,
-      "val_final_value": 150943.59617569705,
-      "val_total_return_pct": 50.94359617569706,
-      "val_sharpe": 1.565710768682281,
-      "val_max_drawdown_pct": -13.72097926536785,
-      "val_avg_turnover": 0.13317909857976262,
+      "best_step": 60000,
+      "val_final_value": 157993.99282861815,
+      "val_total_return_pct": 57.99399282861815,
+      "val_sharpe": 1.5097328833576695,
+      "val_max_drawdown_pct": -17.876993668841013,
+      "val_avg_turnover": 0.10920163074554476,
       "val_steps": 285
     },
     {
       "seed": 43,
-      "best_step": 50000,
-      "val_final_value": 189209.3792045299,
-      "val_total_return_pct": 89.2093792045299,
-      "val_sharpe": 1.9476081856038163,
-      "val_max_drawdown_pct": -14.31378170401576,
-      "val_avg_turnover": 0.09739636792411499,
+      "best_step": 140000,
+      "val_final_value": 230702.20119033917,
+      "val_total_return_pct": 130.70220119033914,
+      "val_sharpe": 2.629100987030551,
+      "val_max_drawdown_pct": -10.81264822389959,
+      "val_avg_turnover": 0.13059302057802488,
       "val_steps": 285
     },
     {
       "seed": 44,
-      "best_step": 160000,
-      "val_final_value": 247582.0871205751,
-      "val_total_return_pct": 147.58208712057512,
-      "val_sharpe": 2.711457859187963,
-      "val_max_drawdown_pct": -15.810857061530681,
-      "val_avg_turnover": 0.11362005321251555,
+      "best_step": 60000,
+      "val_final_value": 211962.52543615672,
+      "val_total_return_pct": 111.9625254361567,
+      "val_sharpe": 2.2612542981206305,
+      "val_max_drawdown_pct": -15.291765145226178,
+      "val_avg_turnover": 0.11801363031320608,
       "val_steps": 285
     }
   ],

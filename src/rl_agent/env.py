@@ -100,15 +100,24 @@ class PortfolioEnv(gym.Env):
     def _calculate_turnover(self, old_weights: np.ndarray, new_weights: np.ndarray) -> float:
         return float(0.5 * np.sum(np.abs(new_weights - old_weights)))
 
-    def _calculate_reward(self, step_return: float, drawdown: float, turnover: float) -> float:
+    def _calculate_reward(
+        self,
+        step_return: float,
+        drawdown: float,
+        turnover: float,
+        prev_drawdown: float = 0.0,
+    ) -> float:
         if step_return <= -1.0:
             reward = -100.0
         else:
             reward = 100.0 * np.log1p(step_return)
 
-        if drawdown > self.drawdown_threshold:
-            excess_drawdown = drawdown - self.drawdown_threshold
-            reward -= excess_drawdown * self.drawdown_penalty_coef
+        # Kümülatif yerine yalnızca eşik üzerindeki marjinal (günlük) drawdown artışını cezalandır
+        curr_excess = max(0.0, drawdown - self.drawdown_threshold)
+        prev_excess = max(0.0, prev_drawdown - self.drawdown_threshold)
+        marginal_excess_dd = max(0.0, curr_excess - prev_excess)
+        if marginal_excess_dd > 0.0:
+            reward -= marginal_excess_dd * self.drawdown_penalty_coef
 
         # Getiri 100x ölçekli olduğu için turnover cezası da orantılı ölçeklenir
         reward -= turnover * self.turnover_penalty
@@ -118,6 +127,11 @@ class PortfolioEnv(gym.Env):
         window_features = self._features[
             self.current_step - self.window_size : self.current_step
         ].flatten()
+        window_features = np.clip(
+            np.nan_to_num(window_features, nan=0.0, posinf=10.0, neginf=-10.0),
+            -10.0,
+            10.0,
+        )
         return np.concatenate([window_features, self.weights]).astype(np.float32)
 
     def reset(self, seed=None, options=None):
@@ -141,6 +155,7 @@ class PortfolioEnv(gym.Env):
         self.steps_elapsed = 0
         self.portfolio_value = self.initial_balance
         self.peak_value = self.initial_balance
+        self.prev_drawdown = 0.0
 
         self.weights = np.zeros(self.num_actions, dtype=np.float32)
         self.weights[-1] = 1.0
@@ -191,7 +206,9 @@ class PortfolioEnv(gym.Env):
             step_return=step_return,
             drawdown=drawdown,
             turnover=turnover,
+            prev_drawdown=self.prev_drawdown,
         )
+        self.prev_drawdown = drawdown
 
         terminated = bool(self.portfolio_value <= self.initial_balance * 0.2)
         truncated = bool(self.current_step >= self.end_step)

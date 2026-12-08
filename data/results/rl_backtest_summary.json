@@ -1,18 +1,18 @@
 {
   "split": "test",
-  "seed": 44,
+  "seed": 43,
   "checkpoint": "best",
   "method": "rl",
   "first_date": "2024-11-13",
   "last_date": "2025-12-31",
   "metrics": {
-    "final_value": 135106.87139233752,
-    "total_return_pct": 35.106871392337524,
-    "sharpe": 1.0958767249200556,
-    "max_drawdown_pct": -25.71240580069446,
-    "avg_turnover": 0.12209266828175436,
+    "final_value": 127295.86305255174,
+    "total_return_pct": 27.295863052551738,
+    "sharpe": 1.0188747742735966,
+    "max_drawdown_pct": -12.732795086830018,
+    "avg_turnover": 0.1522324329156306,
     "steps": 286,
-    "total_commission": 4120.2289
+    "total_commission": 4911.8728
   },
   "buy_and_hold_reference": {
     "final_value": 159760.12600778675,
