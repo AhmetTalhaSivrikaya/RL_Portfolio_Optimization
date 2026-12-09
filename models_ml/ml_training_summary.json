@@ -1,0 +1,56 @@
+{
+  "buy_and_hold_val_reference": {
+    "final_value": 156335.39008441885,
+    "total_return_pct": 56.335390084418854,
+    "sharpe": 1.5674234129244289,
+    "max_drawdown_pct": -19.037318560887417,
+    "avg_turnover": 0.0,
+    "steps": 285
+  },
+  "models": [
+    {
+      "model_family": "ridge",
+      "method_name": "ml_ridge",
+      "hyperparams": {
+        "alpha": 1.0
+      },
+      "signal_scale": 100.0,
+      "val_rmse": 0.056169664531422595,
+      "val_final_value": 194256.92146257198,
+      "val_total_return_pct": 94.25692146257198,
+      "val_sharpe": 2.099541170572075,
+      "val_max_drawdown_pct": -14.057767533668052,
+      "val_avg_turnover": 0.07261745832795607,
+      "val_steps": 285,
+      "val_total_commission": 3091.8759999999997
+    },
+    {
+      "model_family": "gbr",
+      "method_name": "ml_gbr",
+      "hyperparams": {
+        "max_iter": 100,
+        "max_depth": 3,
+        "learning_rate": 0.05,
+        "l2_regularization": 10.0
+      },
+      "signal_scale": 100.0,
+      "val_rmse": 0.05435273088606103,
+      "val_final_value": 168383.91001042363,
+      "val_total_return_pct": 68.38391001042363,
+      "val_sharpe": 1.746512726131617,
+      "val_max_drawdown_pct": -12.854403602096976,
+      "val_avg_turnover": 0.0905069645145218,
+      "val_steps": 285,
+      "val_total_commission": 3531.1225
+    }
+  ],
+  "env_params": {
+    "window_size": 10,
+    "commission_rate": 0.001,
+    "action_scale": 5.0,
+    "cash_daily_return": 0.0,
+    "turnover_penalty": 0.01,
+    "rebalance_threshold": 0.05,
+    "rebalance_freq": 5
+  }
+}

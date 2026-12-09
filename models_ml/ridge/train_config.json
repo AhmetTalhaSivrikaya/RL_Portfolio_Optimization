@@ -1,0 +1,16 @@
+{
+  "model_family": "ridge",
+  "method_name": "ml_ridge",
+  "hyperparams": {
+    "alpha": 1.0
+  },
+  "signal_scale": 100.0,
+  "val_rmse": 0.056169664531422595,
+  "val_final_value": 194256.92146257198,
+  "val_total_return_pct": 94.25692146257198,
+  "val_sharpe": 2.099541170572075,
+  "val_max_drawdown_pct": -14.057767533668052,
+  "val_avg_turnover": 0.07261745832795607,
+  "val_steps": 285,
+  "val_total_commission": 3091.8759999999997
+}
