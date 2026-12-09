@@ -18,8 +18,32 @@ import metrics as m  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CANDIDATE_DIRS = ["data/results", "results_signal"]
 
+# Ham dosya adlarını sunum dostu akademik etiketlere eşle
+DISPLAY_NAMES = {
+    "rl_ensemble": "PPO Ensemble (RL)",
+    "rl": "PPO Tekil Ajan (RL)",
+    "ml_gbr": "ML: HistGradientBoosting",
+    "ml_ridge": "ML: Ridge Regression",
+    "markowitz": "Markowitz (Max Sharpe)",
+    "buy_and_hold": "Buy & Hold (Eşit Ağırlık)",
+}
+
+PREFERRED_ORDER = [
+    "rl_ensemble",
+    "rl",
+    "ml_gbr",
+    "ml_ridge",
+    "markowitz",
+    "buy_and_hold",
+]
+
+
+def label_of(key: str) -> str:
+    return DISPLAY_NAMES.get(key, key)
+
+
 st.set_page_config(page_title="RL Portföy Analizi", page_icon="📈", layout="wide")
-st.title("📈 RL Portföy Optimizasyonu: Performans Paneli")
+st.title("📈 RL Portföy Optimizasyonu: Performans ve Paradigma Karşılaştırması")
 
 
 # --------------------------------------------------------------------------- #
@@ -31,6 +55,9 @@ def load(results_dir: str) -> dict[str, pd.DataFrame]:
 
 
 st.sidebar.header("Ayarlar")
+if st.sidebar.button("🔄 Sonuçları Yenile", use_container_width=True):
+    st.cache_data.clear()
+
 choice = st.sidebar.selectbox("Sonuç klasörü", CANDIDATE_DIRS + ["Özel yol..."])
 if choice == "Özel yol...":
     results_dir = Path(st.sidebar.text_input("Klasör yolu", str(REPO_ROOT / "data" / "results")))
@@ -51,8 +78,17 @@ if not raw:
     st.warning(f"`{results_dir}` içinde `*_backtest_results.csv` dosyası yok.")
     st.stop()
 
-names = list(raw)
-selected = st.sidebar.multiselect("Stratejiler", names, default=names)
+# Stratejileri mantıksal sunum sırasına göre diz (RL -> ML -> Klasik Referanslar)
+ordered_keys = [k for k in PREFERRED_ORDER if k in raw] + [
+    k for k in sorted(raw) if k not in PREFERRED_ORDER
+]
+
+selected = st.sidebar.multiselect(
+    "Stratejiler",
+    options=ordered_keys,
+    default=ordered_keys,
+    format_func=label_of,
+)
 rf = st.sidebar.number_input("Risksiz getiri (yıllık, %)", 0.0, 100.0, 0.0, 0.5) / 100
 roll_win = st.sidebar.slider("Rolling Sharpe penceresi (gün)", 20, 120, 60, 5)
 
@@ -60,37 +96,46 @@ if not selected:
     st.info("Soldan en az bir strateji seçin.")
     st.stop()
 
-data = m.align_common_range({k: raw[k] for k in selected})
+aligned_raw = m.align_common_range({k: raw[k] for k in selected})
+data = {label_of(k): aligned_raw[k] for k in selected}
+
 first = next(iter(data.values()))
 st.caption(
     f"Test dönemi: **{first.index[0].date()} → {first.index[-1].date()}** · "
-    f"{len(first)} işlem günü · başlangıç sermayesi {m.INITIAL_CAPITAL:,.0f} · "
+    f"{len(first)} işlem günü · başlangıç sermayesi {m.INITIAL_CAPITAL:,.0f} TL · "
     f"{len(data)} strateji"
 )
-if len(data) == 1:
-    st.info("Şu an tek strateji var. Baseline (Markowitz, Buy&Hold) CSV'leri gelince karşılaştırma otomatik görünür.")
 
 # --------------------------------------------------------------------------- #
-# Üst kartlar (ilk strateji ya da tek seçim)
+# Üst özet kartları (3'erli satır düzeni — 6 strateji için okunaklı görünüm)
 # --------------------------------------------------------------------------- #
 table = m.summary_table(data, rf)
 pretty = m.format_table(table)
 
-cols = st.columns(len(data))
-for col, (name, _) in zip(cols, data.items()):
-    with col:
-        st.markdown(f"**{name}**")
-        a, b = st.columns(2)
-        a.metric("Toplam Getiri", pretty.loc["Toplam Getiri", name])
-        b.metric("Sharpe", pretty.loc["Sharpe", name])
-        a.metric("Max Drawdown", pretty.loc["Max Drawdown", name])
-        b.metric("Yıllık Vol.", pretty.loc["Yıllık Volatilite", name])
+items = list(data.items())
+cols_per_row = 3
+for row_start in range(0, len(items), cols_per_row):
+    row_items = items[row_start : row_start + cols_per_row]
+    cols = st.columns(cols_per_row)
+    for col, (name, _) in zip(cols, row_items):
+        with col:
+            with st.container(border=True):
+                st.markdown(f"**{name}**")
+                a, b = st.columns(2)
+                a.metric("Toplam Getiri", pretty.loc["Toplam Getiri", name])
+                b.metric("Sharpe", pretty.loc["Sharpe", name])
+                a.metric("Max Drawdown", pretty.loc["Max Drawdown", name])
+                b.metric("Yıllık Vol.", pretty.loc["Yıllık Volatilite", name])
 
 tab_perf, tab_risk, tab_w, tab_cost, tab_table = st.tabs(
     ["Performans", "Risk", "Ağırlıklar", "Maliyet", "Tüm Metrikler"]
 )
 
-LAYOUT = dict(margin=dict(l=10, r=10, t=40, b=10), legend=dict(orientation="h", y=-0.15), hovermode="x unified")
+LAYOUT = dict(
+    margin=dict(l=10, r=10, t=40, b=10),
+    legend=dict(orientation="h", y=-0.18),
+    hovermode="x unified",
+)
 
 # --------------------------------------------------------------------------- #
 # Performans
@@ -99,7 +144,8 @@ with tab_perf:
     fig = go.Figure()
     for name, df in data.items():
         v = m.with_start(df)
-        fig.add_trace(go.Scatter(x=v.index, y=v, name=name, mode="lines"))
+        width = 3.0 if "PPO Ensemble" in name else 1.8
+        fig.add_trace(go.Scatter(x=v.index, y=v, name=name, mode="lines", line=dict(width=width)))
     fig.update_layout(title="Portföy Değeri (komisyon sonrası)", yaxis_title="TL", **LAYOUT)
     st.plotly_chart(fig, use_container_width=True)
 
@@ -117,16 +163,20 @@ with tab_perf:
         t = mr[pick] * 100
         fig = go.Figure(
             go.Heatmap(
-                z=t.values, x=[f"{c:02d}" for c in t.columns], y=t.index.astype(str),
-                colorscale="RdYlGn", zmid=0, text=t.round(1).values, texttemplate="%{text}",
+                z=t.values,
+                x=[f"{c:02d}" for c in t.columns],
+                y=t.index.astype(str),
+                colorscale="RdYlGn",
+                zmid=0,
+                text=t.round(1).values,
+                texttemplate="%{text}",
                 colorbar=dict(title="%"),
             )
         )
-        fig.update_layout(title="Aylık Getiri (%)", margin=dict(l=10, r=10, t=40, b=10))         
+        fig.update_layout(title=f"Aylık Getiri (%): {pick}", margin=dict(l=10, r=10, t=40, b=10))
         fig.update_yaxes(type="category")
         fig.update_xaxes(type="category")
         st.plotly_chart(fig, use_container_width=True)
-        
 
 # --------------------------------------------------------------------------- #
 # Risk
@@ -137,7 +187,7 @@ with tab_risk:
         fig = go.Figure()
         for name, df in data.items():
             dd = m.drawdown_series(m.with_start(df)) * 100
-            fig.add_trace(go.Scatter(x=dd.index, y=dd, name=name, fill="tozeroy", opacity=0.5))
+            fig.add_trace(go.Scatter(x=dd.index, y=dd, name=name, fill="tozeroy", opacity=0.45))
         fig.update_layout(title="Drawdown (%)", **LAYOUT)
         st.plotly_chart(fig, use_container_width=True)
     with c2:
@@ -151,7 +201,7 @@ with tab_risk:
 
     fig = go.Figure()
     for name, df in data.items():
-        fig.add_trace(go.Histogram(x=df["Daily_Return"] * 100, name=name, opacity=0.6, nbinsx=50))
+        fig.add_trace(go.Histogram(x=df["Daily_Return"] * 100, name=name, opacity=0.55, nbinsx=50))
     fig.update_layout(barmode="overlay", title="Günlük Getiri Dağılımı (%)", **LAYOUT)
     st.plotly_chart(fig, use_container_width=True)
 
@@ -220,6 +270,6 @@ with tab_table:
         "Metrikleri CSV indir", table.to_csv().encode("utf-8"), "metrics_summary.csv", "text/csv"
     )
     st.caption(
-        "Sharpe/Sortino yıllıklandırması 252 işlem günüdür ve std için ddof=0 kullanılır "
-        "(RL ekibinin summary.json değerleriyle birebir uyumlu). VaR/CVaR tarihsel yöntemle hesaplanır."
+        "Sharpe/Sortino yıllıklandırması 252 işlem günüdür ve std için ddof=0 kullanılır. "
+        "VaR/CVaR tarihsel yöntemle hesaplanır."
     )
