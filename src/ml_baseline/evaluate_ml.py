@@ -22,10 +22,9 @@ for p in (str(REPO_ROOT), str(RL_AGENT_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from market_data_validator import INITIAL_BALANCE, load_and_validate_data, validate_results_file  # noqa: E402
-from train import buy_and_hold_reference  # noqa: E402
-from train_ml import simulate_ml_policy  # noqa: E402
-
+from src.ml_baseline.train_ml import simulate_ml_policy  # noqa: E402
+from src.rl_agent.market_data_validator import INITIAL_BALANCE, load_and_validate_data, validate_results_file  # noqa: E402
+from src.rl_agent.train import buy_and_hold_reference  # noqa: E402
 
 def evaluate_ml_family(
     model_family: str,

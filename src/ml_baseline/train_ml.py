@@ -30,10 +30,9 @@ for p in (str(REPO_ROOT), str(RL_AGENT_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from env import PortfolioEnv  # noqa: E402
-from market_data_validator import load_and_validate_data, validate_split_continuity  # noqa: E402
-from train import buy_and_hold_reference, compute_metrics  # noqa: E402
-
+from src.rl_agent.env import PortfolioEnv  # noqa: E402
+from src.rl_agent.market_data_validator import load_and_validate_data, validate_split_continuity  # noqa: E402
+from src.rl_agent.train import buy_and_hold_reference, compute_metrics  # noqa: E402
 
 def build_supervised_dataset(
     prices_df: pd.DataFrame,
