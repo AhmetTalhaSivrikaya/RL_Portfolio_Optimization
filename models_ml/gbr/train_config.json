@@ -1,0 +1,19 @@
+{
+  "model_family": "gbr",
+  "method_name": "ml_gbr",
+  "hyperparams": {
+    "max_iter": 100,
+    "max_depth": 3,
+    "learning_rate": 0.05,
+    "l2_regularization": 10.0
+  },
+  "signal_scale": 100.0,
+  "val_rmse": 0.05435273088606103,
+  "val_final_value": 168383.91001042363,
+  "val_total_return_pct": 68.38391001042363,
+  "val_sharpe": 1.746512726131617,
+  "val_max_drawdown_pct": -12.854403602096976,
+  "val_avg_turnover": 0.0905069645145218,
+  "val_steps": 285,
+  "val_total_commission": 3531.1225
+}
